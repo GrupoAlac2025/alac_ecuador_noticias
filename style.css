@@ -1,0 +1,87 @@
+* {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+@font-face {
+    font-family: 'COCOGOOSE';
+    src: url(fonts/Cocogoose.otf);
+    font-weight: normal;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+img {
+    object-fit: fill;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100vh;
+    z-index: -100;
+}
+
+/*
+ * Caja del titular = recuadro blanco de la imagen (medido en % sobre img/2.jpg 1299x591).
+ * Recuadro blanco: izq 6.1% | der 5.8% | arriba 22.8% (etiqueta roja hasta 24.4%) | abajo 20.3%
+ * Se deja un margen interno para que la letra nunca toque el borde.
+ * El tamaño de letra lo calcula america.js (ajustarTitulo) para que el texto quepa siempre.
+ */
+#millones {
+    position: absolute;
+    left: 8%;
+    right: 7.5%;
+    top: 27%;
+    bottom: 23%;
+    overflow: hidden;
+    font-family: 'COCOGOOSE', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+    font-size: 6vh;
+    line-height: 1.15;
+    color: #000;
+    text-align: left;
+    overflow-wrap: break-word;
+}
+
+/*
+ * VERTICAL (pantallas más altas que anchas): usa img/vertical/*.jpeg (600x810).
+ * Recuadro blanco: izq 8.2% | der 7.3% | arriba 14.8% (etiqueta roja hasta 17.2%) | abajo 22.2%
+ */
+@media screen and (orientation: portrait) {
+    .content, .content2, .content3 {
+        width: 100%;
+        height: 100vh;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .content img, .content2 img, .content3 img {
+        display: none !important;
+    }
+
+    .content {
+        background: url('img/vertical/1.jpeg') no-repeat center center;
+        background-size: 100% 100%;
+    }
+
+    .content2 {
+        background: url('img/vertical/2.jpeg') no-repeat center center;
+        background-size: 100% 100%;
+    }
+
+    .content3 {
+        background: url('img/vertical/3.jpeg') no-repeat center center;
+        background-size: 100% 100%;
+    }
+
+    #millones {
+        left: 11%;
+        right: 10%;
+        top: 20%;
+        bottom: 25%;
+    }
+}
