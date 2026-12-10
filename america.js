@@ -17,8 +17,27 @@ var content = document.getElementById('contenido');
 var content2 = document.getElementById('contenido2');
 var content3 = document.getElementById('contenido3');
 
+const STORAGE_KEY = 'noticia_indice';
+
 let noticias = [];
 let indiceActual = 0;
+
+function leerIndiceGuardado() {
+  try {
+    const val = parseInt(localStorage.getItem(STORAGE_KEY), 10);
+    return !Number.isNaN(val) && val >= 0 ? val : 0;
+  } catch (_) {
+    return 0;
+  }
+}
+
+function guardarSiguienteIndice(siguiente) {
+  try {
+    localStorage.setItem(STORAGE_KEY, String(siguiente));
+  } catch (_) {
+    // Ignorar si localStorage no está disponible
+  }
+}
 
 function mostrarPantalla(pantalla) {
   content.style.display = pantalla === 1 ? "block" : "none";
@@ -29,6 +48,10 @@ function mostrarPantalla(pantalla) {
 function reproducirCiclo(indice) {
   if (noticias[indice]) {
     document.getElementById('title1').innerHTML = noticias[indice].title;
+  }
+
+  if (NOTICIA_FIJA === null && noticias.length > 0) {
+    guardarSiguienteIndice((indice + 1) % noticias.length);
   }
 
   mostrarPantalla(1);
@@ -55,7 +78,12 @@ function reproducirCiclo(indice) {
 
 async function init() {
   await cargarNoticias();
-  const indiceInicial = NOTICIA_FIJA !== null ? NOTICIA_FIJA : 0;
+  let indiceInicial = 0;
+  if (NOTICIA_FIJA !== null) {
+    indiceInicial = NOTICIA_FIJA;
+  } else if (noticias.length > 0) {
+    indiceInicial = leerIndiceGuardado() % noticias.length;
+  }
   reproducirCiclo(indiceInicial);
 }
 
