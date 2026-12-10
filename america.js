@@ -1,36 +1,62 @@
 const URI = "https://apinoticiaecuador.grupoalac.com/api/america";
 /*
  * Qué noticia mostrar se indica en la URL:
- *   index.html?n=1  -> 1ª noticia de la API
- *   index.html?n=2  -> 2ª noticia
+ *   index.html?n=1  -> 1ª noticia de la API (fija)
+ *   index.html?n=2  -> 2ª noticia (fija)
  *   ...
- * Sin ?n= (o con un valor no válido) muestra la 1ª.
+ * Sin ?n= (o con un valor no válido) rota automáticamente entre todas las noticias de la API.
  */
 const n = parseInt(new URLSearchParams(location.search).get('n'), 10);
-const NOTICIA = n >= 1 ? n - 1 : 0; // posición en el arreglo de la API (empieza en 0)
+const NOTICIA_FIJA = !Number.isNaN(n) && n >= 1 ? n - 1 : null;
+
+const TIEMPO_INTRO = 3000;
+const TIEMPO_TITULO = 4500;
+const TIEMPO_OUTRO = 3000;
 
 var content = document.getElementById('contenido');
 var content2 = document.getElementById('contenido2');
 var content3 = document.getElementById('contenido3');
 
-async function init() {
-  await getUser();
+let noticias = [];
+let indiceActual = 0;
+
+function mostrarPantalla(pantalla) {
+  content.style.display = pantalla === 1 ? "block" : "none";
+  content2.style.display = pantalla === 2 ? "block" : "none";
+  content3.style.display = pantalla === 3 ? "block" : "none";
+}
+
+function reproducirCiclo(indice) {
+  if (noticias[indice]) {
+    document.getElementById('title1').innerHTML = noticias[indice].title;
+  }
+
+  mostrarPantalla(1);
+
   setTimeout(() => {
-    content.style.display = "block";
-    content2.style.display = "none";
-    content3.style.display = "none";
-  }, 0);
-  setTimeout(() => {
-    content.style.display = "none";
-    content2.style.display = "block";
-    content3.style.display = "none";
+    mostrarPantalla(2);
     ajustarTitulo();
-  }, 3000);
+  }, TIEMPO_INTRO);
+
   setTimeout(() => {
-    content.style.display = "none";
-    content3.style.display = "block";
-    content2.style.display = "none";
-  }, 7500);
+    mostrarPantalla(3);
+  }, TIEMPO_INTRO + TIEMPO_TITULO);
+
+  if (NOTICIA_FIJA === null && noticias.length > 0) {
+    setTimeout(async () => {
+      indiceActual = (indice + 1) % noticias.length;
+      if (indiceActual === 0) {
+        await cargarNoticias();
+      }
+      reproducirCiclo(indiceActual);
+    }, TIEMPO_INTRO + TIEMPO_TITULO + TIEMPO_OUTRO);
+  }
+}
+
+async function init() {
+  await cargarNoticias();
+  const indiceInicial = NOTICIA_FIJA !== null ? NOTICIA_FIJA : 0;
+  reproducirCiclo(indiceInicial);
 }
 
 /*
@@ -65,12 +91,15 @@ function medirTitulo() {
 window.addEventListener('resize', ajustarTitulo);
 
 init();
-async function getUser(){
 
-  const resp = await axios.get(URI);
-  const xmlData = resp.data.data;
-  if (xmlData && xmlData[NOTICIA]) {
-    document.getElementById('title1').innerHTML = xmlData[NOTICIA].title;
-    ajustarTitulo();
+async function cargarNoticias() {
+  try {
+    const resp = await axios.get(URI);
+    const data = resp.data && resp.data.data;
+    if (Array.isArray(data) && data.length > 0) {
+      noticias = data;
+    }
+  } catch (err) {
+    console.error("Error al obtener noticias de la API:", err);
   }
 }
