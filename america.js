@@ -11,7 +11,6 @@ const NOTICIA_FIJA = !Number.isNaN(n) && n >= 1 ? n - 1 : null;
 
 const TIEMPO_INTRO = 3000;
 const TIEMPO_TITULO = 4500;
-const TIEMPO_OUTRO = 3000;
 
 var content = document.getElementById('contenido');
 var content2 = document.getElementById('contenido2');
@@ -20,7 +19,6 @@ var content3 = document.getElementById('contenido3');
 const STORAGE_KEY = 'noticia_indice';
 
 let noticias = [];
-let indiceActual = 0;
 
 function leerIndiceGuardado() {
   try {
@@ -64,16 +62,6 @@ function reproducirCiclo(indice) {
   setTimeout(() => {
     mostrarPantalla(3);
   }, TIEMPO_INTRO + TIEMPO_TITULO);
-
-  if (NOTICIA_FIJA === null && noticias.length > 0) {
-    setTimeout(async () => {
-      indiceActual = (indice + 1) % noticias.length;
-      if (indiceActual === 0) {
-        await cargarNoticias();
-      }
-      reproducirCiclo(indiceActual);
-    }, TIEMPO_INTRO + TIEMPO_TITULO + TIEMPO_OUTRO);
-  }
 }
 
 async function init() {
